@@ -1,0 +1,178 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "👑 Script Anhtusibidi👑",
+   LoadingTitle = "Đang kích hoạt hệ thống bảo mật...",
+   LoadingSubtitle = "by Anhtusibidi - v10.0 Safe Edition",
+   ConfigurationSaving = {Enabled = false},
+   KeySystem = false
+})
+
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+local Targets = {}
+local vim = game:GetService("VirtualInputManager")
+local UIS = game:GetService("UserInputService")
+local isPC = not UIS.TouchEnabled
+
+local _G_AutoLucky = false
+local _G_AntiBanMode = false -- Biến cho nút Anti-Ban mới
+
+-- ==========================================
+-- ANTI-ULTIMATE & NUCLEAR FIX
+-- ==========================================
+local function NuclearOptimize()
+    local function Clean(obj)
+        if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") or 
+           obj:IsA("Fire") or obj:IsA("Smoke") or obj:IsA("Sparkles") or 
+           obj:IsA("Explosion") or obj:IsA("Highlight") or obj:IsA("PointLight") or
+           obj:IsA("CameraShake") then
+            obj:Destroy()
+        elseif obj:IsA("Decal") or obj:IsA("Texture") then
+            obj:Destroy()
+        elseif obj:IsA("Part") or obj:IsA("MeshPart") then
+            obj.Material = Enum.Material.Plastic
+            obj.Reflectance = 0
+            obj.CastShadow = false
+        end
+    end
+    for _, v in pairs(game:GetDescendants()) do Clean(v) end
+    game.DescendantAdded:Connect(function(v) Clean(v) end)
+    game:GetService("Lighting").GlobalShadows = false
+    settings().Rendering.QualityLevel = 1
+    Rayfield:Notify({Title = "Anhtusibidi👑", Content = "Đã dọn sạch hiệu ứng & Chặn Ultimate!", Duration = 3})
+end
+
+-- ==========================================
+-- HÀM CLICK TÍCH HỢP NÚT ANTI-BAN
+-- ==========================================
+local function superSafeClick(target, offset)
+    if not target or not target.Parent then return end
+    local yOffset = isPC and 35 or 60 
+    
+    -- Nếu bật Anti-Ban VIP, độ lệch tọa độ sẽ tăng mạnh (Jitter)
+    local jitter = _G_AntiBanMode and math.random(-12, 12) or math.random(-5, 5)
+    local rx = target.AbsolutePosition.X + offset + jitter
+    local ry = target.AbsolutePosition.Y + offset + yOffset + jitter
+    
+    vim:SendMouseButtonEvent(rx, ry, 0, true, game, 0)
+    
+    -- Thời gian nhấn giữ cũng thay đổi nếu bật Anti-Ban
+    local holdTime = _G_AntiBanMode and (math.random(40, 80)/1000) or (math.random(20, 40)/1000)
+    task.wait(holdTime)
+    
+    vim:SendMouseButtonEvent(rx, ry, 0, false, game, 0)
+end
+
+-- [NÚT START/STOP]
+local StartGui = Instance.new("ScreenGui", game.CoreGui)
+local StartBtn = Instance.new("TextButton", StartGui)
+StartBtn.Size = UDim2.new(0, 110, 0, 45); StartBtn.Position = UDim2.new(0.5, -55, 0.05, 0)
+StartBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 255); StartBtn.Text = "KÍCH HOẠT"
+StartBtn.Visible = false; StartBtn.Active = true; StartBtn.Draggable = true
+Instance.new("UICorner", StartBtn)
+
+local _G_Running = false
+StartBtn.MouseButton1Click:Connect(function()
+    _G_Running = not _G_Running
+    StartBtn.Text = _G_Running and "🔴 STOP" or "🟢 START"
+    StartBtn.BackgroundColor3 = _G_Running and Color3.fromRGB(200, 0, 0) or Color3.fromRGB(0, 170, 255)
+    
+    if _G_Running then
+        task.spawn(function()
+            local luckyCounter = 0
+            while _G_Running do
+                -- Nhịp nghỉ ngẫu nhiên (Dãn cách xa hơn nếu bật Anti-Ban)
+                local baseDelay = _G_AntiBanMode and 12 or 8
+                local delay = math.random(baseDelay, baseDelay + 10) / 100
+                
+                if Targets["Fish"] then superSafeClick(Targets["Fish"], 25) end
+                task.wait(delay)
+
+                if _G_AutoLucky then
+                    luckyCounter = luckyCounter + 1
+                    if luckyCounter >= 12 then
+                        vim:SendKeyEvent(true, Enum.KeyCode.L, false, game)
+                        task.wait(0.05)
+                        vim:SendKeyEvent(false, Enum.KeyCode.L, false, game)
+                        luckyCounter = 0
+                    end
+                end
+
+                for _, s in ipairs({"Z", "X", "C", "V"}) do
+                    if not _G_Running then break end
+                    if Targets[s] then
+                        superSafeClick(Targets[s], 17)
+                        task.wait(delay / 1.3)
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+-- [HÀM TẠO Ô]
+local function createTarget(name, size, pos, color, text)
+    if Targets[name] then Targets[name]:Destroy() end
+    local f = Instance.new("Frame", ScreenGui); f.Size = UDim2.new(0, size, 0, size); f.Position = pos; f.BackgroundColor3 = color; f.BackgroundTransparency = 0.5; f.Active = true; f.Draggable = true
+    Instance.new("UICorner", f).CornerRadius = UDim.new(1, 0)
+    local l = Instance.new("TextLabel", f); l.Size = UDim2.new(1, 0, 1, 0); l.Text = text; l.TextSize = 7; l.BackgroundTransparency = 1; l.TextColor3 = Color3.new(1, 1, 1)
+    Targets[name] = f
+end
+
+-- [TABS]
+local MainTab = Window:CreateTab("📍 Vị Trí", 4483362458)
+local SettingsTab = Window:CreateTab("⚙️ Hệ Thống", 4483362458)
+
+local config = {
+    {"Ô Câu Cá", "Fish", 50, Color3.fromRGB(255, 200, 0), "FISH"},
+    {"Skill Z", "Z", 35, Color3.fromRGB(150, 0, 255), "Z"},
+    {"Skill X", "X", 35, Color3.fromRGB(150, 0, 255), "X"},
+    {"Skill C", "C", 35, Color3.fromRGB(150, 0, 255), "C"},
+    {"Skill V", "V", 35, Color3.fromRGB(150, 0, 255), "V"}
+}
+
+for _, cfg in ipairs(config) do
+    MainTab:CreateToggle({
+        Name = cfg[1],
+        CurrentValue = false,
+        Callback = function(v)
+            if v then createTarget(cfg[2], cfg[3], UDim2.new(0.5, -20, 0.5, -20), cfg[4], cfg[5])
+            else if Targets[cfg[2]] then Targets[cfg[2]]:Destroy() Targets[cfg[2]]=nil end end
+        end,
+    })
+end
+
+-- CÀI ĐẶT
+SettingsTab:CreateToggle({
+    Name = "🔥 KÍCH HOẠT ANTI-BAN VIP",
+    CurrentValue = false,
+    Callback = function(v) 
+        _G_AntiBanMode = v 
+        Rayfield:Notify({Title = "Security", Content = v and "Đã bật bảo mật tối đa!" or "Đã tắt bảo mật tăng cường!", Duration = 2})
+    end,
+})
+
+SettingsTab:CreateToggle({
+    Name = "Tự động Lucky (Ẩn)",
+    CurrentValue = false,
+    Callback = function(v) _G_AutoLucky = v end,
+})
+
+SettingsTab:CreateToggle({
+    Name = "Hiện Nút START/STOP",
+    CurrentValue = false,
+    Callback = function(v) StartBtn.Visible = v end,
+})
+
+SettingsTab:CreateToggle({
+    Name = "Khóa Toàn Bộ Vị Trí Ô",
+    CurrentValue = false,
+    Callback = function(v)
+        for _, t in pairs(Targets) do t.Draggable = not v t.BackgroundTransparency = v and 0.8 or 0.5 end
+        StartBtn.Draggable = not v
+    end,
+})
+
+SettingsTab:CreateButton({ Name = "ANTI-ULTIMATE & FIX LAG", Callback = function() NuclearOptimize() end })
+
+Rayfield:Notify({Title = "Anhtusibidi👑", Content = "Script V10.0 đã sẵn sàng!", Duration = 3})
